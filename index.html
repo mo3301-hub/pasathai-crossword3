@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกมอักษรไขว้สามัคคีเภทคำฉันท์ (Pixel Craft)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sky-top: #7dd3fc;
+      --sky-bottom: #bae6fd;
+      --grass-main: #4ade80;
+      --grass-deep: #16a34a;
+      --dirt-main: #855836;
+      --dirt-deep: #5c3a21;
+      --dirt-light: #a67249;
+      --panel-bg: #fefce8;
+      --ink: #1e293b;
+      --muted: #475569;
+      --accent-gold: #facc15;
+      --accent-gold-deep: #ca8a04;
+      --accent-sky: #38bdf8;
+      --accent-sky-deep: #0284c7;
+      --cell-size: 42px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 65%, #dcfce7 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .pixel-box {
+      background: var(--panel-bg);
+      border: 4px solid var(--ink);
+      border-radius: 0;
+      box-shadow:
+        inset -4px -4px 0 #e2e8f0,
+        inset 4px 4px 0 #ffffff,
+        7px 7px 0 rgba(30, 41, 59, 0.22);
+    }
+
+    .card {
+      padding: 22px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(
+        180deg,
+        var(--grass-main) 0%,
+        var(--grass-main) 66%,
+        var(--grass-deep) 66%,
+        var(--grass-deep) 73%,
+        var(--dirt-main) 73%,
+        var(--dirt-deep) 100%
+      );
+      color: #ffffff;
+      padding: 28px 24px;
+      border: 4px solid var(--ink);
+      box-shadow:
+        inset -4px -4px 0 rgba(0, 0, 0, 0.24),
+        inset 4px 4px 0 rgba(255, 255, 255, 0.35),
+        7px 7px 0 rgba(30, 41, 59, 0.24);
+      text-align: center;
+      margin: 0 auto 24px auto;
+      max-width: 1160px;
+    }
+
+    .hero-banner .badge {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--accent-gold);
+      padding: 5px 16px;
+      border: 2px solid var(--accent-gold);
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero-banner h1 {
+      font-size: 2.35rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+      text-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .hero-banner h1 span {
+      color: var(--accent-gold);
+    }
+
+    .hero-banner .subtitle {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: #fef9c3;
+      text-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .home-center-layout {
+      display: grid;
+      grid-template-columns: 0.9fr 1.15fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .center-register-card {
+      background: #ffffff;
+      border: 4px solid var(--ink);
+      box-shadow:
+        inset -4px -4px 0 #fef08a,
+        inset 4px 4px 0 #ffffff,
+        8px 8px 0 rgba(30, 41, 59, 0.28);
+    }
+
+    .card-header {
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 3px solid #e2e8f0;
+    }
+
+    .card-header h2 {
+      font-size: 1.42rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .card-header p {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .req {
+      color: #dc2626;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 11px 13px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      font-weight: 600;
+      border: 3px solid var(--ink);
+      border-radius: 0;
+      background: #f8fafc;
+      box-shadow: inset 3px 3px 0 #e2e8f0;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent-sky-deep);
+      background: #f0f9ff;
+    }
+
+    .avatar-selector {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .avatar-btn {
+      width: 50px;
+      height: 50px;
+      font-size: 1.7rem;
+      border: 3px solid var(--ink);
+      border-radius: 0;
+      background: #f1f5f9;
+      box-shadow: inset -3px -3px 0 #cbd5e1, inset 3px 3px 0 #ffffff;
+      cursor: pointer;
+    }
+
+    .avatar-btn.selected {
+      background: var(--accent-gold);
+      box-shadow: inset -3px -3px 0 var(--accent-gold-deep), inset 3px 3px 0 #fef9c3;
+    }
+
+    .rules-box {
+      background: #f0fdf4;
+      border: 3px solid var(--grass-deep);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .rules-box h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #14532d;
+      margin-bottom: 6px;
+    }
+
+    .rules-box ul {
+      padding-left: 18px;
+      font-size: 0.96rem;
+      color: #166534;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 10px 14px;
+      border: 3px solid var(--ink);
+      border-radius: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+    }
+
+    .btn-lg {
+      font-size: 1.15rem;
+      padding: 14px 18px;
+    }
+
+    .btn-sm {
+      font-size: 0.88rem;
+      padding: 6px 10px;
+    }
+
+    .full-width {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--grass-main);
+      color: #052e16;
+      box-shadow: inset -4px -4px 0 var(--grass-deep), inset 4px 4px 0 #bbf7d0;
+    }
+
+    .btn-secondary {
+      background: #cbd5e1;
+      color: var(--ink);
+      box-shadow: inset -3px -3px 0 #64748b, inset 3px 3px 0 #f8fafc;
+    }
+
+    .btn-info {
+      background: var(--accent-sky);
+      color: #082f49;
+      box-shadow: inset -3px -3px 0 var(--accent-sky-deep), inset 3px 3px 0 #e0f2fe;
+    }
+
+    .btn-warning {
+      background: var(--accent-gold);
+      color: #422006;
+      box-shadow: inset -3px -3px 0 var(--accent-gold-deep), inset 3px 3px 0 #fef9c3;
+    }
+
+    .btn-success {
+      background: #22c55e;
+      color: #ffffff;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+      box-shadow: inset -3px -3px 0 #15803d, inset 3px 3px 0 #86efac;
+    }
+
+    .btn-purple {
+      background: #a855f7;
+      color: #ffffff;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+      box-shadow: inset -3px -3px 0 #7e22ce, inset 3px 3px 0 #e9d5ff;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: #ffffff;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+      box-shadow: inset -3px -3px 0 #b91c1c, inset 3px 3px 0 #fca5a5;
+    }
+
+    .btn-outline-danger {
+      background: #fee2e2;
+      color: #991b1b;
+      box-shadow: inset -2px -2px 0 #f87171, inset 2px 2px 0 #ffffff;
+    }
+
+    .info-highlight {
+      background: #f0f9ff;
+      border: 3px solid var(--accent-sky-deep);
+      padding: 13px 15px;
+      margin-bottom: 14px;
+    }
+
+    .info-highlight h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0369a1;
+      margin-bottom: 5px;
+    }
+
+    .info-highlight p {
+      font-size: 0.96rem;
+      color: #0f172a;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    .score-table th {
+      background: #e2e8f0;
+      padding: 9px 10px;
+      text-align: left;
+      font-weight: 800;
+      border: 2px solid var(--ink);
+    }
+
+    .score-table td {
+      padding: 9px 10px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      font-weight: 800;
+      border: 2px solid var(--ink);
+      background: #e2e8f0;
+    }
+
+    .rank-1 { background: var(--accent-gold); }
+    .rank-2 { background: #cbd5e1; }
+    .rank-3 { background: #fdba74; }
+
+    .game-topbar {
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin: 0 auto 16px auto;
+      max-width: 1200px;
+    }
+
+    .player-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar-icon {
+      font-size: 2rem;
+      background: #fef08a;
+      border: 3px solid var(--ink);
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .p-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .p-meta {
+      font-size: 0.94rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stats-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      padding: 7px 14px;
+      border: 3px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 120px;
+    }
+
+    .timer-pill { background: #e0f2fe; color: #0369a1; }
+    .score-pill { background: #fef9c3; color: #854d0e; }
+    .progress-pill { background: #dcfce7; color: #15803d; }
+
+    .stat-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .active-clue-bar {
+      background: #334155;
+      color: #ffffff;
+      padding: 13px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 0 auto 18px auto;
+      max-width: 1200px;
+    }
+
+    .clue-indicator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .dir-badge {
+      background: var(--accent-gold);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 3px 10px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .control-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .game-workspace {
+      display: grid;
+      grid-template-columns: auto minmax(360px, 1fr);
+      gap: 22px;
+      align-items: center;
+      justify-content: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .board-container {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .crossword-grid {
+      display: grid;
+      gap: 2px;
+      background: var(--ink);
+      padding: 6px;
+      border: 4px solid #0f172a;
+      margin: 0 auto;
+    }
+
+    .cell {
+      width: var(--cell-size);
+      height: var(--cell-size);
+      position: relative;
+    }
+
+    .cell.block {
+      background: var(--dirt-main);
+      box-shadow: inset -3px -3px 0 var(--dirt-deep), inset 3px 3px 0 var(--dirt-light);
+    }
+
+    .cell.active-cell {
+      background: #ffffff;
+      box-shadow: inset -2px -2px 0 #cbd5e1, inset 2px 2px 0 #ffffff;
+    }
+
+    .cell-num {
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #334155;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .cell-input {
+      width: 100%;
+      height: 100%;
+      border: 2px solid #64748b;
+      border-radius: 0;
+      text-align: center;
+      font-family: 'Prompt', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #0f172a;
+      background: transparent;
+      padding-top: 6px;
+      cursor: pointer;
+    }
+
+    .cell-input:focus {
+      outline: none;
+      background: #fde047 !important;
+      border-color: #b45309 !important;
+    }
+
+    .cell.word-highlight .cell-input {
+      background: #e0f2fe;
+    }
+
+    .cell.correct .cell-input {
+      background: #86efac !important;
+      color: #14532d;
+      border-color: #15803d;
+    }
+
+    .cell.wrong .cell-input {
+      background: #fca5a5 !important;
+      color: #7f1d1d;
+      border-color: #b91c1c;
+    }
+
+    .board-tip {
+      margin: 14px auto 0 auto;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: #fef9c3;
+      padding: 10px 14px;
+      border: 3px solid var(--accent-gold-deep);
+      max-width: 520px;
+      text-align: center;
+    }
+
+    .board-tip code {
+      background: #ffffff;
+      padding: 1px 5px;
+      border: 2px solid #94a3b8;
+      font-weight: 800;
+    }
+
+    .clues-container {
+      max-height: 640px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .clue-heading {
+      font-size: 1.2rem;
+      font-weight: 800;
+      padding: 9px 13px;
+      border: 3px solid var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .across-heading {
+      background: #fde68a;
+      color: #451a03;
+    }
+
+    .down-heading {
+      background: #bae6fd;
+      color: #0c4a6e;
+    }
+
+    .clue-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .clue-item {
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 2px solid #64748b;
+      font-size: 1.02rem;
+      cursor: pointer;
+    }
+
+    .clue-item:hover {
+      background: #f8fafc;
+      border-color: var(--ink);
+    }
+
+    .clue-item.active {
+      background: #e0f2fe;
+      border: 3px solid var(--accent-sky-deep);
+      font-weight: 700;
+    }
+
+    .clue-item.solved {
+      background: #dcfce7;
+      border: 3px solid var(--grass-deep);
+      color: #14532d;
+    }
+
+    .clue-item.solved::after {
+      content: " ✔";
+      font-weight: 800;
+      color: var(--grass-deep);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-overlay.hidden {
+      display: none;
+    }
+
+    .modal-box {
+      padding: 32px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .modal-icon {
+      font-size: 3.8rem;
+      margin-bottom: 10px;
+    }
+
+    .modal-box h2 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .result-summary {
+      background: #f1f5f9;
+      border: 3px solid #334155;
+      padding: 16px;
+      margin: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 1.1rem;
+    }
+
+    .res-item {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .highlight-score {
+      color: #b45309;
+      font-size: 1.25rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    @media (max-width: 1100px) {
+      .home-center-layout {
+        grid-template-columns: 1fr;
+      }
+      .game-workspace {
+        grid-template-columns: 1fr;
+      }
+      :root {
+        --cell-size: 34px;
+      }
+      .cell-input {
+        font-size: 1.05rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="home-page" class="page active">
+    <div class="container">
+      <header class="hero-banner">
+        <div class="badge">ชิล ๆ สไตล์สายวรรณคดี • 9 คำศัพท์ • บอร์ดแชร์สด</div>
+        <h1>เกมอักษรไขว้<br /><span>“สามัคคีเภทคำฉันท์”</span></h1>
+        <p class="subtitle">ผลงานของ ชิต บุรทัต • 9 ข้อ 90 แต้ม ลองทายดูสิ!</p>
+      </header>
+
+      <div class="home-center-layout">
+        <div class="pixel-box card">
+          <div class="card-header">
+            <h2>🎮 เรื่องย่อแบบไว ๆ</h2>
+            <p>อ่านก่อนลงสนาม</p>
+          </div>
+
+          <div class="info-highlight">
+            <h3>สามัคคีเภทคำฉันท์</h3>
+            <p>แต่งโดย <strong>ชิต บุรทัต</strong> เล่าเรื่องอุบายยุแหย่ให้ชาววัชชีแตกคอกัน เอาเค้ารางมาจากอรรถกถาธรรมบท</p>
+          </div>
+
+          <div class="rules-box">
+            <h3>⚡ เล่นยังไงให้คะแนนพุ่ง</h3>
+            <ul>
+              <li>มีให้เล่น <strong>9 ข้อ</strong> ข้อละ 10 แต้ม รวม <strong>90 แต้ม</strong>เต็ม</li>
+              <li>แยกพิมพ์พยัญชนะกับ <code>า</code> คนละช่องได้สบาย หรือรวมสระบน-ล่าง วรรณยุกต์ การันต์ ในช่องเดียวก็ได้</li>
+              <li>กดใบ้ช่วยได้ แต่โดนหักทีละ <strong>2 แต้ม</strong>นะ</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pixel-box card center-register-card">
+          <div class="card-header" style="text-align: center;">
+            <h2>🙋 พร้อมลุยหรือยัง?</h2>
+            <p>ใส่ชื่อกับห้องไว้หน่อย เดี๋ยวพาไปลงกระดาน</p>
+          </div>
+
+          <form id="player-form" autocomplete="off">
+            <div class="form-group">
+              <label for="player-name">ชื่อเล่นหรือชื่อจริงก็ได้ <span class="req">*</span></label>
+              <input type="text" id="player-name" placeholder="เช่น คริตติน่า แซ่แต้" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="player-class">อยู่ชั้นไหน <span class="req">*</span></label>
+                <input type="text" id="player-class" placeholder="เช่น ม.6/12" required />
+              </div>
+              <div class="form-group">
+                <label for="player-number">เลขที่เท่าไหร่ <span class="req">*</span></label>
+                <input type="number" id="player-number" min="1" max="99" placeholder="เช่น 67" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label style="text-align: center;">จิ้มตัวแทนตัวเองสักอัน</label>
+              <div class="avatar-selector" id="avatar-selector">
+                <button type="button" class="avatar-btn selected" data-avatar="🦉">🦉</button>
+                <button type="button" class="avatar-btn" data-avatar="⚔️">⚔️</button>
+                <button type="button" class="avatar-btn" data-avatar="🛡️">🛡️</button>
+                <button type="button" class="avatar-btn" data-avatar="💎">💎</button>
+                <button type="button" class="avatar-btn" data-avatar="👑">👑</button>
+                <button type="button" class="avatar-btn" data-avatar="📜">📜</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg full-width">
+              🚀 ไปเล่นกันเลย!
+            </button>
+          </form>
+        </div>
+
+        <div class="pixel-box card">
+          <div class="card-header row-between">
+            <div>
+              <h2>🏅 บอร์ดคนเก่ง</h2>
+              <p id="sync-status-text">อัปเดตสดผ่าน Firebase</p>
+            </div>
+            <button type="button" id="clear-history-btn" class="btn btn-outline-danger btn-sm">รีเซ็ตบอร์ด</button>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="score-table">
+              <thead>
+                <tr>
+                  <th>ที่</th>
+                  <th>คนเล่น</th>
+                  <th>แต้ม</th>
+                  <th>เวลา</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="game-page" class="page">
+    <div class="container">
+      <header class="pixel-box game-topbar">
+        <div class="player-badge">
+          <span id="display-avatar" class="avatar-icon">🦉</span>
+          <div>
+            <div id="display-name" class="p-name">ผู้เล่น</div>
+            <div id="display-info" class="p-meta">ม.6/1 เลขที่ 1</div>
+          </div>
+        </div>
+
+        <div class="stats-group">
+          <div class="stat-pill timer-pill">
+            <span class="stat-label">⏱ เวลา</span>
+            <span id="timer-display" class="stat-value">00:00</span>
+          </div>
+          <div class="stat-pill score-pill">
+            <span class="stat-label">⭐ แต้ม</span>
+            <span id="score-display" class="stat-value">0 / 90</span>
+          </div>
+          <div class="stat-pill progress-pill">
+            <span class="stat-label">✔ ผ่านแล้ว</span>
+            <span id="solved-display" class="stat-value">0 / 9</span>
+          </div>
+        </div>
+
+        <button type="button" id="back-home-btn" class="btn btn-secondary">
+          ◀ หน้าแรก
+        </button>
+      </header>
+
+      <div class="pixel-box active-clue-bar">
+        <div class="clue-indicator">
+          <span id="active-dir-badge" class="dir-badge">แนวตั้ง</span>
+          <span id="active-clue-text">จิ้มช่องในตารางหรือเลือกคำใบ้ฝั่งขวาแล้วเริ่มพิมพ์ได้เลย!</span>
+        </div>
+        <div class="control-buttons">
+          <button type="button" id="toggle-dir-btn" class="btn btn-info">⇄ สลับแนว</button>
+          <button type="button" id="hint-btn" class="btn btn-warning">💡 ใบ้ช่อง (-2)</button>
+          <button type="button" id="check-btn" class="btn btn-success">✔ เช็กคำตอบ</button>
+          <button type="button" id="reveal-btn" class="btn btn-purple">📖 ยอมแพ้ขอดูเฉลย</button>
+          <button type="button" id="reset-board-btn" class="btn btn-danger">↺ เล่นใหม่</button>
+        </div>
+      </div>
+
+      <div class="game-workspace">
+        <div class="pixel-box board-container">
+          <div id="crossword-grid" class="crossword-grid" aria-label="ตารางปริศนาอักษรไขว้"></div>
+          <p class="board-tip">
+            💡 <strong>ทริคพิมพ์ไว:</strong> ช่องไหนแยก <code>า</code> ก็พิมพ์ <code>า</code> ในช่องนั้นได้เลย ส่วนสระบน-ล่าง วรรณยุกต์ การันต์ พิมพ์รวมกับพยัญชนะในช่องเดียวได้ครับ
+          </p>
+        </div>
+
+        <aside class="pixel-box card clues-container">
+          <div>
+            <h3 class="clue-heading across-heading">➡ แนวนอน</h3>
+            <ul id="across-clues" class="clue-list"></ul>
+          </div>
+          <div>
+            <h3 class="clue-heading down-heading">⬇ แนวตั้ง</h3>
+            <ul id="down-clues" class="clue-list"></ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <div id="result-modal" class="modal-overlay hidden">
+    <div class="pixel-box modal-box">
+      <div class="modal-icon">🎉</div>
+      <h2 id="modal-title">จบรอบแล้ว!</h2>
+      <p id="modal-subtitle">ส่งแต้มขึ้นบอร์ดกลางให้เรียบร้อย</p>
+
+      <div class="result-summary">
+        <div class="res-item">
+          <span>คนเล่น</span>
+          <strong id="res-player">-</strong>
+        </div>
+        <div class="res-item">
+          <span>แต้มที่ได้</span>
+          <strong id="res-score" class="highlight-score">0 / 90</strong>
+        </div>
+        <div class="res-item">
+          <span>เวลาที่ใช้</span>
+          <strong id="res-time">00:00</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="modal-close-btn" class="btn btn-secondary">ส่องกระดานต่อ</button>
+        <button type="button" id="modal-home-btn" class="btn btn-primary">ไปดูบอร์ดคนเก่ง</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBJ9lbnM8o-1xmMf430KsTCOM90hqi9XLY",
+      authDomain: "pasathai-7507d.firebaseapp.com",
+      databaseURL: "https://pasathai-7507d-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "pasathai-7507d",
+      storageBucket: "pasathai-7507d.firebasestorage.app",
+      messagingSenderId: "767490615845",
+      appId: "1:767490615845:web:2928f1eca3c506c653adcc",
+      measurementId: "G-E96RGVX0J3"
+    };
+
+    const DB_PATH = "samakkhiphet_leaderboard";
+    const LOCAL_FALLBACK_KEY = "samakkhiphet_local_backup_v1";
+
+    let dbRef = null;
+    let isFirebaseReady = false;
+
+    try {
+      if (FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("YOUR_")) {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        dbRef = firebase.database().ref(DB_PATH);
+        isFirebaseReady = true;
+      }
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
+
+    const GRID_ROWS = 11;
+    const GRID_COLS = 12;
+    const TOTAL_WORDS = 9;
+    const MAX_SCORE = 90;
+
+    // ผังตารางอักษรไขว้ตามตำแหน่งที่ตรวจสอบแล้ว
+    const CROSSWORD_WORDS = [
+      {
+        id: 1, number: 1, direction: "down", row: 0, col: 5,
+        cells: ["ธ", "ร", "ร", "ม", "บ", "ท"],
+        clue: "1. คำแนวตั้ง"
+      },
+      {
+        id: 2, number: 2, direction: "across", row: 1, col: 0,
+        cells: ["วั", "ส", "ส", "ก", "า", "ร"],
+        clue: "2. แนวนอน: พราหมณ์ปุโรหิตเจ้าปัญญาผู้รับอาสาทำอุบายยุแหย่ให้ชาววัชชีแตกสามัคคี"
+      },
+      {
+        id: 3, number: 2, direction: "down", row: 1, col: 0,
+        cells: ["วั", "ช", "ชี"],
+        clue: "2. แนวตั้ง: แคว้นใหญ่ที่ปกครองแบบสามัคคีธรรมและเป็นเป้าหมายของแคว้นมคธ"
+      },
+      {
+        id: 4, number: 3, direction: "down", row: 1, col: 2,
+        cells: ["ส", "า", "มั", "ค", "คี"],
+        clue: "3. ความพร้อมเพรียงกลมเกลียวที่ถูกทำลายลงด้วยอุบายยุแหย่"
+      },
+      {
+        id: 5, number: 4, direction: "down", row: 1, col: 7,
+        cells: ["อ", "ช", "า", "ต", "ศั", "ต", "รู"],
+        clue: "4. พระมหากษัตริย์แห่งแคว้นมคธผู้ปรารถนาจะพิชิตแคว้นวัชชี"
+      },
+      {
+        id: 6, number: 5, direction: "across", row: 2, col: 5,
+        cells: ["ร", "า", "ช", "ค", "ฤ", "ห์"],
+        clue: "5. เมืองหลวงของแคว้นมคธในสมัยพระเจ้าอชาตศัตรู"
+      },
+      {
+        id: 7, number: 6, direction: "down", row: 5, col: 9,
+        cells: ["พ", "ร", "า", "ห", "ม", "ณ์"],
+        clue: "6. บุคคลผู้ทำหน้าที่ปุโรหิตและวางอุบายแบ่งแยกชาววัชชี"
+      },
+      {
+        id: 8, number: 7, direction: "across", row: 6, col: 6,
+        cells: ["ชิ", "ต", "บุ", "ร", "ทั", "ต"],
+        clue: "7. ผู้ประพันธ์วรรณคดีเรื่องสามัคคีเภทคำฉันท์"
+      },
+      {
+        id: 9, number: 8, direction: "across", row: 9, col: 9,
+        cells: ["ม", "ค", "ธ"],
+        clue: "8. แคว้นใหญ่ของพระเจ้าอชาตศัตรู"
+      }
+    ];
+
+    let currentPlayer = null;
+    let selectedAvatar = "🦉";
+    let currentDirection = "down";
+    let activeWordId = 1;
+    let activeCell = { row: 0, col: 5 };
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let hintPenalty = 0;
+    let solvedWordIds = new Set();
+    let isGameFinished = false;
+
+    const cellElements = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
+    const cellDataMap = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(null));
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initAvatarSelector();
+      initPlayerForm();
+      initRealtimeLeaderboard();
+      buildFixedCrosswordGrid();
+      renderBoardUI();
+      renderClueLists();
+      bindGameControls();
+    });
+
+    function initAvatarSelector() {
+      const buttons = document.querySelectorAll(".avatar-btn");
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          buttons.forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          selectedAvatar = btn.dataset.avatar;
+        });
+      });
+    }
+
+    function initPlayerForm() {
+      const form = document.getElementById("player-form");
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("player-name").value.trim();
+        const classroom = document.getElementById("player-class").value.trim();
+        const number = document.getElementById("player-number").value.trim();
+
+        if (!name || !classroom || !number) return;
+
+        currentPlayer = { name, classroom, number, avatar: selectedAvatar };
+        document.getElementById("display-avatar").textContent = currentPlayer.avatar;
+        document.getElementById("display-name").textContent = currentPlayer.name;
+        document.getElementById("display-info").textContent = `${currentPlayer.classroom} เลขที่ ${currentPlayer.number}`;
+
+        switchPage("game-page");
+        resetGameSession();
+        startTimer();
+      });
+
+      document.getElementById("clear-history-btn").addEventListener("click", async () => {
+        if (!confirm("ล้างสถิติบนบอร์ดคนเก่งทั้งหมดเลยไหม?")) return;
+        if (isFirebaseReady && dbRef) {
+          await dbRef.remove();
+        } else {
+          localStorage.removeItem(LOCAL_FALLBACK_KEY);
+          renderLeaderboardTable(getLocalScores());
+        }
+      });
+    }
+
+    function switchPage(pageId) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function buildFixedCrosswordGrid() {
+      CROSSWORD_WORDS.forEach((word) => {
+        word.cells.forEach((charCluster, index) => {
+          const r = word.direction === "across" ? word.row : word.row + index;
+          const c = word.direction === "across" ? word.col + index : word.col;
+
+          if (r < 0 || r >= GRID_ROWS || c < 0 || c >= GRID_COLS) return;
+
+          if (!cellDataMap[r][c]) {
+            cellDataMap[r][c] = {
+              row: r,
+              col: c,
+              expected: charCluster,
+              number: index === 0 ? word.number : null,
+              words: []
+            };
+          } else {
+            if (index === 0 && !cellDataMap[r][c].number) {
+              cellDataMap[r][c].number = word.number;
+            }
+            word.cells[index] = cellDataMap[r][c].expected;
+          }
+
+          if (!cellDataMap[r][c].words.includes(word.id)) {
+            cellDataMap[r][c].words.push(word.id);
+          }
+        });
+      });
+    }
+
+    function renderBoardUI() {
+      const gridEl = document.getElementById("crossword-grid");
+      gridEl.style.gridTemplateColumns = `repeat(${GRID_COLS}, var(--cell-size))`;
+      gridEl.innerHTML = "";
+
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+          const cellDiv = document.createElement("div");
+          const info = cellDataMap[r][c];
+
+          if (!info) {
+            cellDiv.className = "cell block";
+            gridEl.appendChild(cellDiv);
+            continue;
+          }
+
+          cellDiv.className = "cell active-cell";
+          if (info.number) {
+            const numSpan = document.createElement("span");
+            numSpan.className = "cell-num";
+            numSpan.textContent = info.number;
+            cellDiv.appendChild(numSpan);
+          }
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "cell-input";
+          input.maxLength = 4;
+          input.dataset.row = r;
+          input.dataset.col = c;
+          input.setAttribute("aria-label", `แถว ${r + 1} คอลัมน์ ${c + 1}`);
+
+          input.addEventListener("focus", () => handleCellFocus(r, c));
+          input.addEventListener("click", () => handleCellClick(r, c));
+          input.addEventListener("input", (e) => handleCellInput(e, r, c));
+          input.addEventListener("keydown", (e) => handleCellKeydown(e, r, c));
+
+          cellDiv.appendChild(input);
+          gridEl.appendChild(cellDiv);
+          cellElements[r][c] = { wrapper: cellDiv, input };
+        }
+      }
+    }
+
+    function renderClueLists() {
+      const acrossList = document.getElementById("across-clues");
+      const downList = document.getElementById("down-clues");
+      acrossList.innerHTML = "";
+      downList.innerHTML = "";
+
+      CROSSWORD_WORDS.forEach((word) => {
+        const li = document.createElement("li");
+        li.className = "clue-item";
+        li.id = `clue-item-${word.id}`;
+        li.textContent = word.clue;
+
+        li.addEventListener("click", () => {
+          activeWordId = word.id;
+          currentDirection = word.direction;
+          focusCell(word.row, word.col);
+          highlightCurrentWord();
+        });
+
+        if (word.direction === "across") {
+          acrossList.appendChild(li);
+        } else {
+          downList.appendChild(li);
+        }
+      });
+    }
+
+    function handleCellFocus(r, c) {
+      activeCell = { row: r, col: c };
+      const info = cellDataMap[r][c];
+      if (!info) return;
+
+      let matched = info.words.find((wId) => {
+        const w = CROSSWORD_WORDS.find((item) => item.id === wId);
+        return w && w.direction === currentDirection;
+      });
+
+      if (!matched) {
+        matched = info.words[0];
+        const w = CROSSWORD_WORDS.find((item) => item.id === matched);
+        if (w) currentDirection = w.direction;
+      }
+
+      activeWordId = matched;
+      highlightCurrentWord();
+    }
+
+    function handleCellClick(r, c) {
+      if (activeCell.row === r && activeCell.col === c) {
+        const info = cellDataMap[r][c];
+        if (info && info.words.length > 1) {
+          const otherWordId = info.words.find((id) => id !== activeWordId);
+          if (otherWordId) {
+            activeWordId = otherWordId;
+            const w = CROSSWORD_WORDS.find((item) => item.id === otherWordId);
+            if (w) currentDirection = w.direction;
+            highlightCurrentWord();
+          }
+        }
+      }
+    }
+
+    function handleCellInput(e, r, c) {
+      const input = e.target;
+      const val = input.value.replace(/\s+/g, "");
+      input.value = val;
+      cellElements[r][c].wrapper.classList.remove("wrong", "correct");
+      evaluateProgress(false);
+    }
+
+    function handleCellKeydown(e, r, c) {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        moveFocus(r, c, 0, 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        moveFocus(r, c, 0, -1);
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        moveFocus(r, c, 1, 0);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        moveFocus(r, c, -1, 0);
+      } else if (e.key === "Backspace" && e.target.value === "") {
+        e.preventDefault();
+        const prevPos = getPrevCellInWord(r, c);
+        if (prevPos) {
+          cellElements[prevPos.row][prevPos.col].input.focus();
+        }
+      }
+    }
+
+    function moveFocus(r, c, dr, dc) {
+      let nr = r + dr;
+      let nc = c + dc;
+      while (nr >= 0 && nr < GRID_ROWS && nc >= 0 && nc < GRID_COLS) {
+        if (cellElements[nr][nc]) {
+          cellElements[nr][nc].input.focus();
+          return;
+        }
+        nr += dr;
+        nc += dc;
+      }
+    }
+
+    function getPrevCellInWord(r, c) {
+      const word = CROSSWORD_WORDS.find((w) => w.id === activeWordId);
+      if (!word) return null;
+      for (let i = 1; i < word.cells.length; i++) {
+        const cr = word.direction === "across" ? word.row : word.row + i;
+        const cc = word.direction === "across" ? word.col + i : word.col;
+        if (cr === r && cc === c) {
+          return {
+            row: word.direction === "across" ? word.row : word.row + i - 1,
+            col: word.direction === "across" ? word.col + i - 1 : word.col
+          };
+        }
+      }
+      return null;
+    }
+
+    function focusCell(r, c) {
+      if (cellElements[r] && cellElements[r][c]) {
+        cellElements[r][c].input.focus();
+      }
+    }
+
+    function highlightCurrentWord() {
+      document.querySelectorAll(".cell").forEach((el) => el.classList.remove("word-highlight"));
+      document.querySelectorAll(".clue-item").forEach((el) => el.classList.remove("active"));
+
+      const word = CROSSWORD_WORDS.find((w) => w.id === activeWordId);
+      if (!word) return;
+
+      for (let i = 0; i < word.cells.length; i++) {
+        const r = word.direction === "across" ? word.row : word.row + i;
+        const c = word.direction === "across" ? word.col + i : word.col;
+        if (cellElements[r][c]) {
+          cellElements[r][c].wrapper.classList.add("word-highlight");
+        }
+      }
+
+      const clueEl = document.getElementById(`clue-item-${word.id}`);
+      if (clueEl) {
+        clueEl.classList.add("active");
+        clueEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      document.getElementById("active-dir-badge").textContent =
+        word.direction === "across" ? "แนวนอน" : "แนวตั้ง";
+      document.getElementById("active-clue-text").textContent = word.clue;
+    }
+
+    function bindGameControls() {
+      document.getElementById("back-home-btn").addEventListener("click", () => {
+        stopTimer();
+        switchPage("home-page");
+      });
+
+      document.getElementById("toggle-dir-btn").addEventListener("click", () => {
+        currentDirection = currentDirection === "across" ? "down" : "across";
+        handleCellFocus(activeCell.row, activeCell.col);
+      });
+
+      document.getElementById("hint-btn").addEventListener("click", () => {
+        const { row, col } = activeCell;
+        const info = cellDataMap[row][col];
+        if (!info) return;
+
+        const input = cellElements[row][col].input;
+        if (input.value !== info.expected) {
+          input.value = info.expected;
+          hintPenalty += 2;
+          cellElements[row][col].wrapper.classList.remove("wrong");
+          cellElements[row][col].wrapper.classList.add("correct");
+          evaluateProgress(false);
+        }
+      });
+
+      document.getElementById("check-btn").addEventListener("click", () => {
+        evaluateProgress(true);
+      });
+
+      document.getElementById("reveal-btn").addEventListener("click", () => {
+        if (!confirm("เปิดเฉลยหมดกระดานเลยไหม? (คิดแต้มตามข้อที่ถูกก่อนหน้านี้)")) {
+          return;
+        }
+        const currentScore = calculateScore();
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            if (cellDataMap[r][c]) {
+              cellElements[r][c].input.value = cellDataMap[r][c].expected;
+              cellElements[r][c].wrapper.classList.remove("wrong");
+              cellElements[r][c].wrapper.classList.add("correct");
+            }
+          }
+        }
+        finishGame(currentScore, `เปิดเฉลยครบทั้ง ${TOTAL_WORDS} ข้อแล้วจ้า`);
+      });
+
+      document.getElementById("reset-board-btn").addEventListener("click", () => {
+        if (confirm("ล้างคำตอบแล้วจับเวลาใหม่เลยป่ะ?")) {
+          resetGameSession();
+          startTimer();
+        }
+      });
+
+      document.getElementById("modal-close-btn").addEventListener("click", () => {
+        document.getElementById("result-modal").classList.add("hidden");
+      });
+
+      document.getElementById("modal-home-btn").addEventListener("click", () => {
+        document.getElementById("result-modal").classList.add("hidden");
+        switchPage("home-page");
+      });
+    }
+
+    function evaluateProgress(showFeedbackColors) {
+      solvedWordIds.clear();
+
+      CROSSWORD_WORDS.forEach((word) => {
+        let isWordCorrect = true;
+        for (let i = 0; i < word.cells.length; i++) {
+          const r = word.direction === "across" ? word.row : word.row + i;
+          const c = word.direction === "across" ? word.col + i : word.col;
+          const userVal = cellElements[r][c].input.value.trim();
+          const expected = word.cells[i];
+
+          if (userVal !== expected) {
+            isWordCorrect = false;
+          }
+
+          if (showFeedbackColors && userVal !== "") {
+            cellElements[r][c].wrapper.classList.remove("correct", "wrong");
+            cellElements[r][c].wrapper.classList.add(userVal === expected ? "correct" : "wrong");
+          }
+        }
+
+        const clueEl = document.getElementById(`clue-item-${word.id}`);
+        if (isWordCorrect) {
+          solvedWordIds.add(word.id);
+          if (clueEl) clueEl.classList.add("solved");
+        } else {
+          if (clueEl) clueEl.classList.remove("solved");
+        }
+      });
+
+      const score = calculateScore();
+      document.getElementById("score-display").textContent = `${score} / ${MAX_SCORE}`;
+      document.getElementById("solved-display").textContent = `${solvedWordIds.size} / ${TOTAL_WORDS}`;
+
+      if (solvedWordIds.size === CROSSWORD_WORDS.length && !isGameFinished) {
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            if (cellElements[r][c]) {
+              cellElements[r][c].wrapper.classList.remove("wrong");
+              cellElements[r][c].wrapper.classList.add("correct");
+            }
+          }
+        }
+        finishGame(score, `โหดมาก! เก็บครบทั้ง ${TOTAL_WORDS} ข้อเลย`);
+      }
+    }
+
+    function calculateScore() {
+      const raw = solvedWordIds.size * 10 - hintPenalty;
+      return Math.max(0, raw);
+    }
+
+    async function finishGame(finalScore, subtitleText) {
+      isGameFinished = true;
+      stopTimer();
+
+      const timeFormatted = formatTime(timerSeconds);
+      const record = {
+        name: currentPlayer.name,
+        classroom: currentPlayer.classroom,
+        number: currentPlayer.number,
+        avatar: currentPlayer.avatar,
+        score: finalScore,
+        seconds: timerSeconds,
+        timeText: timeFormatted,
+        createdAt: Date.now()
+      };
+
+      await saveScoreToSharedBoard(record);
+
+      document.getElementById("modal-subtitle").textContent = subtitleText;
+      document.getElementById("res-player").textContent = `${currentPlayer.avatar} ${currentPlayer.name} (${currentPlayer.classroom})`;
+      document.getElementById("res-score").textContent = `${finalScore} / ${MAX_SCORE}`;
+      document.getElementById("res-time").textContent = timeFormatted;
+      document.getElementById("result-modal").classList.remove("hidden");
+    }
+
+    function resetGameSession() {
+      isGameFinished = false;
+      hintPenalty = 0;
+      solvedWordIds.clear();
+      timerSeconds = 0;
+      document.getElementById("timer-display").textContent = "00:00";
+      document.getElementById("score-display").textContent = `0 / ${MAX_SCORE}`;
+      document.getElementById("solved-display").textContent = `0 / ${TOTAL_WORDS}`;
+
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+          if (cellElements[r][c]) {
+            cellElements[r][c].input.value = "";
+            cellElements[r][c].wrapper.classList.remove("correct", "wrong", "word-highlight");
+          }
+        }
+      }
+
+      document.querySelectorAll(".clue-item").forEach((el) => el.classList.remove("solved", "active"));
+      activeWordId = 1;
+      currentDirection = "down";
+      focusCell(0, 5);
+      highlightCurrentWord();
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        document.getElementById("timer-display").textContent = formatTime(timerSeconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function formatTime(totalSec) {
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const secs = String(totalSec % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function initRealtimeLeaderboard() {
+      const statusEl = document.getElementById("sync-status-text");
+
+      if (isFirebaseReady && dbRef) {
+        statusEl.textContent = "ซิงก์สดผ่าน Firebase แล้ว";
+        dbRef.on("value", (snapshot) => {
+          const val = snapshot.val();
+          const list = val ? Object.values(val) : [];
+          renderLeaderboardTable(sortLeaderboard(list));
+        });
+      } else {
+        statusEl.textContent = "โหมดสำรองในเครื่อง (รอใส่ค่า Firebase)";
+        renderLeaderboardTable(sortLeaderboard(getLocalScores()));
+      }
+    }
+
+    async function saveScoreToSharedBoard(record) {
+      if (isFirebaseReady && dbRef) {
+        try {
+          await dbRef.push(record);
+          return;
+        } catch (err) {
+          console.error("Failed to push score to Firebase:", err);
+        }
+      }
+      const list = getLocalScores();
+      list.push(record);
+      localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(sortLeaderboard(list).slice(0, 30)));
+      renderLeaderboardTable(sortLeaderboard(list));
+    }
+
+    function getLocalScores() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function sortLeaderboard(list) {
+      return [...list].sort((a, b) => {
+        if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+        return (a.seconds || 0) - (b.seconds || 0);
+      });
+    }
+
+    function renderLeaderboardTable(list) {
+      const tbody = document.getElementById("leaderboard-body");
+
+      if (!list || list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" style="text-align:center; padding: 24px; color: #475569;">
+              ยังไม่มีใครขึ้นบอร์ดเลย มาเปิดซิงคนแรกหน่อย!
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list
+        .slice(0, 25)
+        .map((item, idx) => {
+          const rankClass = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
+          return `
+            <tr>
+              <td><span class="rank-badge ${rankClass}">${idx + 1}</span></td>
+              <td>
+                <strong>${item.avatar || "🦉"} ${escapeHtml(item.name || "-")}</strong><br />
+                <small style="color:#64748b;">${escapeHtml(item.classroom || "")} เลขที่ ${escapeHtml(item.number || "")}</small>
+              </td>
+              <td><strong style="color:#b45309;">${item.score ?? 0}</strong></td>
+              <td>${escapeHtml(item.timeText || "00:00")}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = String(text);
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
